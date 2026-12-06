@@ -13,6 +13,7 @@ const links = [
 ];
 
 const LUZ = "Conta de Luz";
+const INSS = "INSS";
 
 // Conta de Luz: o cliente informa os dados da pré-análise (classificação,
 // CEP, estado e cidade). Nenhum nome de parceiro ou de companhia de energia
@@ -168,6 +169,8 @@ export default function Home() {
   const [uf, setUf] = useState("");
   const [city, setCity] = useState("");
   const [cepStatus, setCepStatus] = useState<"" | "loading" | "error">("");
+  const [inssAge, setInssAge] = useState("");
+  const [inssInstallments, setInssInstallments] = useState("");
   const [consent, setConsent] = useState(false);
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -175,6 +178,7 @@ export default function Home() {
 
   const prefersReducedMotion = useReducedMotion();
   const isLuz = link === LUZ;
+  const isINSS = link === INSS;
   const age = birth ? ageFrom(birth) : null;
   const cpfOk = isValidCpf(cpf);
   const luzReady = !isLuz || (cpfOk && !!birth && onlyDigits(cep).length === 8 && !!uf && !!city.trim());
@@ -228,6 +232,8 @@ export default function Home() {
       cep: isLuz ? cep : "",
       estado: isLuz ? uf : "",
       cidade: isLuz ? city : "",
+      idade: isLuz ? (age !== null ? String(age) : "") : isINSS ? inssAge : "",
+      parcelas_pagas: isINSS ? inssInstallments : "",
     };
     const results = await Promise.allSettled([
       isLuz && billFile
@@ -257,7 +263,8 @@ export default function Home() {
           conta_luz: isLuz ? bill : "",
           fatura_anexada: isLuz && billFile ? "sim" : "nao",
           cpf: isLuz ? cpf : "",
-          idade: isLuz && age !== null ? String(age) : "",
+          idade: isLuz ? (age !== null ? String(age) : "") : isINSS ? inssAge : "",
+          parcelas_pagas: isINSS ? inssInstallments : "",
           estado: isLuz ? uf : "",
           cidade: isLuz ? city : "",
         }),
@@ -523,6 +530,38 @@ export default function Home() {
                       inputMode="tel"
                     />
                   </label>
+                  {isINSS && (
+                    <>
+                      <div className="row2">
+                        <label>
+                          Idade
+                          <input
+                            value={inssAge}
+                            onChange={(event) => setInssAge(onlyDigits(event.target.value).slice(0, 3))}
+                            placeholder="Ex.: 65"
+                            inputMode="numeric"
+                          />
+                        </label>
+                        <label>
+                          Parcelas já pagas no contrato atual
+                          <select
+                            value={inssInstallments}
+                            onChange={(event) => setInssInstallments(event.target.value)}
+                          >
+                            <option value="">Selecione</option>
+                            <option value="Menos de 12">Menos de 12</option>
+                            <option value="12 ou mais">12 ou mais</option>
+                          </select>
+                        </label>
+                      </div>
+                      {inssInstallments === "Menos de 12" && (
+                        <p className="warn">
+                          Para portabilidade, o ideal é ter ao menos 12 parcelas pagas no contrato atual. Um
+                          consultor pode avaliar outras opções de crédito disponíveis pra você.
+                        </p>
+                      )}
+                    </>
+                  )}
                   {isLuz && (
                     <>
                       <div className="row2">
