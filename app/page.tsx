@@ -96,7 +96,7 @@ const highlighted = ["INSS", "Cartão Consignado"];
 // Vínculos clicáveis no simulador. Os demais aparecem apagados ("Em breve no
 // simulador") e o cliente é direcionado ao WhatsApp. Para liberar de novo,
 // basta incluir o nome aqui.
-const enabledLinks = ["Conta de Luz"];
+const enabledLinks = links.map(([label]) => label);
 const WHATSAPP_URL =
   "https://wa.me/5544991848645?text=" +
   encodeURIComponent("Olá! Vi o simulador da RT e quero saber mais sobre outras opções de crédito.");
